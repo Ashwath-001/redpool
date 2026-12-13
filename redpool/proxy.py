@@ -3,10 +3,12 @@
 
 import base64
 import hashlib
+import hmac
 import http
 import json
 import logging
 import os
+import secrets
 import threading
 import time
 import traceback
@@ -48,6 +50,10 @@ from redpool.redfish_client import (
 from redpool.responses import RawBody, header_safe
 
 # Upstream response headers clients need for Redfish session create (and similar 2xx).
+# Keys the credential scope digest (see ``RedfishProxy._auth_scope``). New each
+# process: scopes name in-memory cache entries and clients only.
+_SCOPE_KEY = secrets.token_bytes(32)
+
 _PASSTHROUGH_RESPONSE_HEADERS = (
     "X-Auth-Token",
     "Location",
@@ -473,15 +479,19 @@ class RedfishProxy:
 
         A client or a cached response is never reused across scopes, so one
         caller's credentials are not used for another caller's request. The
-        digest keeps raw credentials out of cache keys and logs. The token is
-        preferred, matching ``_get_or_create_backend_client``.
+        digest keeps raw credentials out of cache keys and logs. It is keyed
+        with a random per-process secret, so a cache key in a debug log cannot
+        be used to guess a weak password offline. Scopes only need to be stable
+        within one process, because the caches and clients are in memory. The
+        token is preferred, matching ``_get_or_create_backend_client``.
         """
         credential = RedfishProxy._header_get(headers, "X-Auth-Token") or (
             RedfishProxy._header_get(headers, "Authorization")
         )
         if not credential:
             return "anon"
-        return "c:" + hashlib.sha256(credential.encode("utf-8")).hexdigest()[:16]
+        digest = hmac.new(_SCOPE_KEY, credential.encode("utf-8"), hashlib.sha256)
+        return "c:" + digest.hexdigest()[:16]
 
     def _create_client(
         self,

@@ -110,7 +110,7 @@ def test_masks_untrusted_fqdns_preserves_allowlisted_hosts(cloner):
         }
     )
     assert out["SmtpHost"] == cloner.DUMMY_FQDN
-    assert "dmtf.org" in out["SchemaUri"]
+    assert out["SchemaUri"] == "http://redfish.dmtf.org/schemas/v1/AccountService.json"
     assert "customer" not in out["SmtpHost"].lower()
 
 

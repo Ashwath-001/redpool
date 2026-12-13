@@ -98,7 +98,7 @@ def _curl_http_code(
 def _pick_free_tcp_port() -> int:
     """Return an ephemeral TCP port suitable for redpool mitm_proxy metrics (bind then release)."""
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-        s.bind(("", 0))
+        s.bind(("127.0.0.1", 0))
         return int(s.getsockname()[1])
 
 
@@ -393,7 +393,8 @@ def run_one_model_metrics(
     if log_path is not None:
         proxy_env["REDPOOL_RESPONSE_LOG"] = log_path
 
-    config_path = Path(tempfile.mktemp(suffix=".json"))
+    with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as handle:
+        config_path = Path(handle.name)
     _write_exporter_config(config_path)
 
     mock_proc = None
@@ -635,7 +636,8 @@ def run_one_model_metrics_direct(
         mock_port = _pick_free_tcp_port()
     if collector_port <= 0:
         collector_port = _pick_free_tcp_port()
-    config_path = Path(tempfile.mktemp(suffix=".json"))
+    with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as handle:
+        config_path = Path(handle.name)
     _write_exporter_config(config_path)
 
     mock_proc = None
