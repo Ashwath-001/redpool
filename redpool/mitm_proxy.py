@@ -7,6 +7,7 @@ import json
 import logging
 import os
 import sys
+from importlib.metadata import PackageNotFoundError, version
 from typing import Optional
 from urllib.parse import urlparse
 
@@ -62,7 +63,11 @@ target_policy = TargetPolicy(
 logger.debug("MITM Proxy initialized")
 
 metrics.start_metrics_server(cfg.metrics_port, cfg.metrics_host)
-metrics.BUILD_INFO.info({"version": "0.1.0", "proxy": "mitmproxy"})
+try:
+    _version = version("redpool")
+except PackageNotFoundError:  # running from a source tree that was never installed
+    _version = "unknown"
+metrics.BUILD_INFO.info({"version": _version, "proxy": "mitmproxy"})
 
 
 def _denied_response(denial: str) -> http.Response:

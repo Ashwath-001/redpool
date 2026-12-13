@@ -1464,7 +1464,7 @@ wheels = [
 
 [[package]]
 name = "redfish-snapshot"
-version = "0.1.1"
+version = "1.0.0"
 source = { editable = "redfish-snapshot" }
 dependencies = [
     { name = "redfish" },
@@ -1486,7 +1486,7 @@ provides-extras = ["dev"]
 
 [[package]]
 name = "redpool"
-version = "0.1.0"
+version = "1.0.0"
 source = { editable = "." }
 dependencies = [
     { name = "mitmproxy" },

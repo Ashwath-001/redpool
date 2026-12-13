@@ -12,6 +12,7 @@ All notable changes to Redpool are recorded here. The format follows [Keep a Cha
 - A Redfish action now clears the cached reads of the resource it acts on. Posting `ComputerSystem.Reset` used to leave the system's old `PowerState` in the response cache for up to `cache.response_ttl`, and `LogService.ClearLog` left the old log `Entries`. An action posted to `<resource>/Actions/...` now drops `<resource>` and everything under it, for every credential scope.
 - A GET served through a vendor request rewrite (HPE `Systems/{id}/Storage` and `Systems/{id}/PCIeDevices`, HPE and Lenovo `NetworkAdapters/{id}/Ports`, Dell ports and storage controllers) now matches its rule when the URL has a query string, honors `$select`, passes through upstream headers such as `ETag` and `Retry-After`, and logs and counts a normalizer failure in `redpool_normalization_errors_total` instead of hiding it. Before, `Systems/1/Storage?$select=Members` on HPE skipped the SmartStorage rewrite and returned no controllers. The query is no longer sent to the BMC on the rewritten path.
 - Power supply normalization now keeps a zero-watt `LastPowerOutputWatts` reading instead of reporting it as missing.
+- The `redpool` and `redfish-snapshot` packages now carry version `1.0.0`. The 1.0.0 release still declared `0.1.0` and `0.1.1`, so the built wheels and the `version` label of `redpool_build_info` reported the wrong version. The label now comes from the installed package metadata.
 
 ## [1.0.0] - 2026-11-25
 

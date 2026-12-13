@@ -7,7 +7,7 @@
 #   docker compose up -d
 #
 # Pin a release tag:
-#   REDPOOL_IMAGE_TAG=0.1.0 docker compose pull && docker compose up -d
+#   REDPOOL_IMAGE_TAG=1.0.0 docker compose pull && docker compose up -d
 #
 # Scrape a BMC through the proxy:
 #   https_proxy=http://127.0.0.1:8080 curl -sku user:pass https://<bmc-ip>/redfish/v1/ | jq .
